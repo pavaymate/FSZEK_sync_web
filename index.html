@@ -12,63 +12,71 @@
   :root {
     --bg: #f4f6f9; --card: #fff; --text: #1d2330; --muted: #667085;
     --brand: #1f4e79; --ok: #137a3a; --ok-bg: #e3f5e9; --bad: #b42318; --bad-bg: #fde8e6;
-    --warn: #8a5a00; --warn-bg: #fff3d6; --border: #e1e5eb;
+    --warn: #8a5a00; --warn-bg: #fff3d6; --border: #e1e5eb; --none-bg: #eef0f3;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #12151b; --card: #1b2029; --text: #e7eaf0; --muted: #98a2b3;
       --brand: #6aa5e0; --ok: #5fd08a; --ok-bg: #173323; --bad: #ff8a80; --bad-bg: #3a1d1b;
-      --warn: #f5c35b; --warn-bg: #3a2e12; --border: #2b3240;
+      --warn: #f5c35b; --warn-bg: #3a2e12; --border: #2b3240; --none-bg: #262c37;
     }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.4;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--bg); color: var(--text); line-height: 1.35; font-size: 15px;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   header {
     position: sticky; top: 0; z-index: 5; background: var(--brand); color: #fff;
-    padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px; display: flex; align-items: center; gap: 10px;
   }
   @media (prefers-color-scheme: dark) { header { background: #183a5a; } }
-  header h1 { font-size: 1.1rem; margin: 0; flex: 1; }
-  main { max-width: 720px; margin: 0 auto; padding: 12px; }
-  button {
-    font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  header h1 { font-size: 1.05rem; margin: 0; flex: 1; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px; }
+  button, select {
+    font: inherit; border: 0; border-radius: 9px; padding: 8px 12px; cursor: pointer;
     background: var(--brand); color: #fff; font-weight: 600;
   }
   button:disabled { opacity: .6; cursor: default; }
   header button { background: rgba(255,255,255,.18); }
-  .ghost { background: transparent; color: var(--muted); padding: 6px 8px; font-weight: 500; }
-  .add { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-  .add textarea {
-    width: 100%; min-height: 88px; font: inherit; padding: 10px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text); resize: vertical;
+  .add { display: flex; gap: 6px; margin-bottom: 6px; }
+  .add input {
+    flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
   }
-  .add .row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
-  .hint { color: var(--muted); font-size: .85rem; }
-  .msg { font-size: .9rem; margin-top: 6px; }
+  .msg { font-size: .85rem; margin: 2px 4px 6px; }
   .msg.err { color: var(--bad); }
-  .meta { color: var(--muted); font-size: .85rem; margin: 4px 4px 10px; }
-  .book { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-  .book-head { display: flex; gap: 8px; align-items: flex-start; }
-  .book-title { flex: 1; font-weight: 600; }
-  .book-title a { color: inherit; text-decoration: none; }
-  .book-title small { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
-  .summary { display: inline-block; font-size: .8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
-  .copies { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
-  .copy { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; font-size: .92rem; }
-  .copy .loc { color: var(--text); flex: 1; min-width: 0; }
-  .copy .loc small { display: block; color: var(--muted); font-size: .78rem; }
-  .copy .st { font-weight: 700; text-align: right; }
-  .copy .st small { display: block; font-weight: 600; font-size: .8rem; white-space: nowrap; }
-  .ok { background: var(--ok-bg); color: var(--ok); }
-  .bad { background: var(--bad-bg); color: var(--bad); }
-  .warn { background: var(--warn-bg); color: var(--warn); }
-  .copy.ok .st { color: var(--ok); } .copy.bad .st { color: var(--bad); } .copy.warn .st { color: var(--warn); }
-  .empty, .note { color: var(--muted); font-size: .9rem; margin-top: 8px; }
-  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite; vertical-align: -2px; }
+  .bar { display: flex; align-items: center; gap: 8px; margin: 4px 4px 6px; color: var(--muted); font-size: .82rem; }
+  .bar span { flex: 1; }
+  .bar select { flex: none; max-width: 48%; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 4px 6px; font-weight: 500; font-size: .82rem; }
+  .list { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 6px 7px 10px; border-top: 1px solid var(--border); }
+  .row:first-child { border-top: 0; }
+  .ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .ico.ok { background: var(--ok-bg); color: var(--ok); }
+  .ico.bad { background: var(--bad-bg); color: var(--bad); }
+  .ico.warn { background: var(--warn-bg); color: var(--warn); }
+  .ico.none { background: var(--none-bg); color: var(--muted); }
+  .info { flex: 1; min-width: 0; }
+  .title { display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: .92rem; }
+  .title .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .row.open .title .t { white-space: normal; }
+  .title a { flex: none; color: var(--muted); text-decoration: none; font-weight: 400; padding: 0 2px; }
+  .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; font-size: .78rem; color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; font-weight: 700; font-size: .76rem; white-space: nowrap; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .err { color: var(--bad); }
+  .del { flex: none; background: transparent; color: var(--muted); padding: 6px 8px; display: grid; place-items: center; opacity: .7; }
+  .empty { color: var(--muted); font-size: .9rem; padding: 14px; margin: 0; }
+  .legend { color: var(--muted); font-size: .78rem; margin: 10px 4px; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+  details.backup { margin: 14px 4px; font-size: .88rem; }
+  details.backup summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+  details.backup p { color: var(--muted); margin: 6px 0; }
+  details.backup .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite; vertical-align: -2px; }
   @keyframes s { to { transform: rotate(360deg); } }
 </style>
 </head>
@@ -78,16 +86,36 @@
   <button id="refreshAll" type="button">↻ Frissítés</button>
 </header>
 <main>
-  <section class="add">
-    <textarea id="linkInput" placeholder="Illessz be egy vagy több FSZEK könyv linket (soronként egyet)"></textarea>
-    <div class="row">
-      <span class="hint">Csak a Központi Könyvtár (KK) példányai látszanak.</span>
-      <button id="addBtn" type="button">Hozzáadás</button>
+  <div class="add">
+    <input id="linkInput" type="text" inputmode="url" autocomplete="off" placeholder="FSZEK link(ek) beillesztése…">
+    <button id="addBtn" type="button">+</button>
+  </div>
+  <div id="addMsg" class="msg"></div>
+  <div class="bar">
+    <span id="meta"></span>
+    <select id="sort" aria-label="Rendezés">
+      <option value="avail">Kölcsönözhetők elöl</option>
+      <option value="added">Hozzáadás szerint</option>
+      <option value="due">Hamarabb visszaérők elöl</option>
+      <option value="title">Cím szerint</option>
+    </select>
+  </div>
+  <div id="list" class="list"></div>
+  <div class="legend">
+    <span><b style="color:var(--ok)">✓</b> kölcsönözhető a KK-ban</span>
+    <span><b style="color:var(--bad)">✕</b> kikölcsönözve (lejárat)</span>
+    <span><b style="color:var(--warn)">!</b> egyéb állapot</span>
+    <span><b>–</b> nincs KK példány</span>
+  </div>
+  <details class="backup">
+    <summary>Lista mentése / visszaállítása</summary>
+    <p>A lista csak ebben a böngészőben tárolódik. Ha törlöd a böngésző adatait, elveszhet.
+       Ments el egy linket (pl. könyvjelzőként vagy üzenetben magadnak): megnyitva visszatölti a könyveket.</p>
+    <div class="btns">
+      <button id="shareBtn" type="button">Mentő link másolása / megosztása</button>
     </div>
-    <div id="addMsg" class="msg"></div>
-  </section>
-  <div id="meta" class="meta"></div>
-  <div id="list"></div>
+    <p id="backupMsg"></p>
+  </details>
 </main>
 
 <script>
@@ -212,12 +240,16 @@
     await Promise.all(ws);
   }
 
+
   // ---------- UI ----------
   var $list = document.getElementById("list");
   var $meta = document.getElementById("meta");
   var $input = document.getElementById("linkInput");
   var $msg = document.getElementById("addMsg");
   var $refreshAll = document.getElementById("refreshAll");
+  var $sort = document.getElementById("sort");
+  var SORT_KEY = "kkFigyelo.sort";
+  $sort.value = localStorage.getItem(SORT_KEY) || "avail";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -226,23 +258,56 @@
   }
   function fmtTime(ts) {
     if (!ts) return "";
-    var d = new Date(ts);
-    return d.toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    var d = new Date(ts), hm = d.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString("hu-HU", { month: "short", day: "numeric" }) + " " + hm;
   }
-  function fmtDate(iso) {
+  function shortDate(iso) {
     if (!iso) return "";
-    var p = iso.split("-");
-    return p.length === 3 ? p[0] + "." + p[1] + "." + p[2] + "." : iso;
+    var p = iso.split("-"), thisYear = String(new Date().getFullYear());
+    if (p.length !== 3) return iso;
+    return (p[0] === thisYear ? "" : p[0] + ".") + p[1] + "." + p[2] + ".";
   }
-  function copyClass(c) {
+  function kind(c) {
     if (c.available) return "ok";
     if (c.statusCode === "LOANED") return "bad";
     return "warn";
   }
-  function copyStatus(c) {
-    if (c.available) return "Kölcsönözhető";
-    if (c.statusCode === "LOANED") return "Kikölcsönözve";
-    return c.status || "Nem kölcsönözhető";
+  function bookState(b) {
+    var copies = b.copies || [];
+    if (!b.updatedAt) return b.error ? "warn" : "none";
+    if (!copies.length) return "none";
+    if (copies.some(function (c) { return c.available; })) return "ok";
+    if (copies.every(function (c) { return c.statusCode === "LOANED"; })) return "bad";
+    return "warn";
+  }
+  function earliestDue(b) {
+    var d = (b.copies || []).filter(function (c) { return !c.available && c.duedate; })
+      .map(function (c) { return c.duedate; }).sort()[0];
+    return d || "9999";
+  }
+  var openIds = {};
+  var TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+  var ICON = { ok: "✓", bad: "✕", warn: "!", none: "–" };
+
+  function sorted() {
+    var arr = books.slice(), mode = $sort.value, rank = { ok: 0, warn: 1, bad: 2, none: 3 };
+    if (mode === "avail") arr.sort(function (a, b) {
+      return rank[bookState(a)] - rank[bookState(b)] || earliestDue(a).localeCompare(earliestDue(b));
+    });
+    else if (mode === "due") arr.sort(function (a, b) {
+      var sa = bookState(a) === "ok" ? "0" : earliestDue(a), sb = bookState(b) === "ok" ? "0" : earliestDue(b);
+      return sa.localeCompare(sb);
+    });
+    else if (mode === "title") arr.sort(function (a, b) { return (a.title || a.id).localeCompare(b.title || b.id, "hu"); });
+    return arr;
+  }
+
+  function chipFor(c) {
+    var k = kind(c), txt = ICON[k];
+    if (k === "bad") txt += " " + shortDate(c.duedate);
+    else if (k === "warn") txt += " " + (c.status || "nem kölcsönözhető");
+    var tip = [c.location, c.collection, c.cutter, c.status].filter(Boolean).join(" · ");
+    return '<span class="chip ' + k + '" title="' + esc(tip) + '">' + esc(txt) + "</span>";
   }
 
   function render() {
@@ -255,45 +320,44 @@
       $list.innerHTML = '<p class="empty">Még nincs könyv a listán. Illessz be fent egy FSZEK linket.</p>';
       return;
     }
-    var avail = books.filter(function (b) { return (b.copies || []).some(function (c) { return c.available; }); }).length;
-    $meta.textContent = books.length + " könyv · " + avail + " kölcsönözhető a KK-ban";
+    var nOk = books.filter(function (b) { return bookState(b) === "ok"; }).length;
+    var last = Math.max.apply(null, books.map(function (b) { return b.updatedAt || 0; }));
+    $meta.textContent = books.length + " könyv · " + nOk + " kölcsönözhető" + (last ? " · frissítve " + fmtTime(last) : "");
 
-    $list.innerHTML = books.map(function (b) {
-      var copies = b.copies || [];
-      var isLoading = !!loading[b.id];
-      var nAvail = copies.filter(function (c) { return c.available; }).length;
-      var summary = "";
-      if (b.updatedAt) {
-        if (!copies.length) summary = '<span class="summary warn">Nincs KK példány</span>';
-        else if (nAvail) summary = '<span class="summary ok">' + nAvail + " / " + copies.length + " kölcsönözhető</span>";
-        else summary = '<span class="summary bad">Mind kikölcsönözve (' + copies.length + ")</span>";
+    $list.innerHTML = sorted().map(function (b) {
+      var st = bookState(b), copies = b.copies || [];
+      var sub;
+      if (loading[b.id]) sub = '<span class="spin"></span>';
+      else if (!b.updatedAt) sub = b.error ? "" : "nincs még adat";
+      else if (!copies.length) sub = "nincs KK példány" + (b.totalCopies ? " (máshol " + b.totalCopies + " db)" : "");
+      else {
+        var locs = [];
+        copies.forEach(function (c) {
+          var l = [c.location.replace(/^KK\s*/, ""), c.collection, c.cutter].filter(Boolean).join(" · ");
+          if (locs.indexOf(l) === -1) locs.push(l);
+        });
+        sub = copies.map(chipFor).join("") + "<span>" + esc(locs.join(" | ")) + "</span>";
       }
-      var body;
-      if (!b.updatedAt && isLoading) body = '<p class="note"><span class="spin"></span> Betöltés…</p>';
-      else if (!b.updatedAt && !b.error) body = '<p class="note">Még nincs adat. Nyomd meg a frissítést.</p>';
-      else if (copies.length) {
-        body = '<ul class="copies">' + copies.map(function (c) {
-          var sub = [c.collection, c.cutter].filter(Boolean).join(" · ");
-          return '<li class="copy ' + copyClass(c) + '"><span class="loc">' + esc(c.location) +
-            (sub ? "<small>" + esc(sub) + "</small>" : "") + '</span><span class="st">' + esc(copyStatus(c)) +
-            (!c.available && c.duedate ? "<small>lejár: " + esc(fmtDate(c.duedate)) + "</small>" : "") + "</span></li>";
-        }).join("") + "</ul>";
-      } else if (b.updatedAt) {
-        body = '<p class="note">A Központi Könyvtárban nincs példánya' +
-          (b.totalCopies ? " (más tagkönyvtárakban " + b.totalCopies + " db van)." : ".") + "</p>";
-      } else body = "";
-      var foot = "";
-      if (b.error) foot += '<p class="msg err">⚠ ' + esc(b.error) + "</p>";
-      if (b.updatedAt) foot += '<p class="note">' + (isLoading ? '<span class="spin"></span> Frissítés… · ' : "") +
-        "Frissítve: " + esc(fmtTime(b.updatedAt)) + "</p>";
-
-      return '<article class="book" data-id="' + esc(b.id) + '">' +
-        '<div class="book-head"><div class="book-title"><a href="' + esc(recordUrl(b.id)) + '" target="_blank" rel="noopener">' +
-        esc(b.title || b.id) + "</a><small>" + esc(b.id) + "</small>" + summary + "</div>" +
-        '<button class="ghost" data-act="refresh" title="Frissítés" aria-label="Frissítés"' + (isLoading ? " disabled" : "") + ">↻</button>" +
-        '<button class="ghost" data-act="delete" title="Törlés" aria-label="Törlés">✕</button></div>' +
-        body + foot + "</article>";
+      if (b.error) sub += ' <span class="err" title="' + esc(b.error) + '">⚠ ' + esc(b.error) + "</span>";
+      return '<div class="row' + (openIds[b.id] ? " open" : "") + '" data-id="' + esc(b.id) + '">' +
+        '<div class="ico ' + st + '">' + ICON[st] + "</div>" +
+        '<div class="info"><div class="title"><span class="t" data-act="toggle">' + esc(b.title || b.id) +
+        '</span><a href="' + esc(recordUrl(b.id)) + '" target="_blank" rel="noopener" title="Megnyitás az FSZEK oldalán" aria-label="Megnyitás az FSZEK oldalán">↗</a></div><div class="sub">' + sub + "</div></div>" +
+        '<button class="del" data-act="delete" title="Törlés" aria-label="Törlés">' + TRASH + "</button></div>";
     }).join("");
+  }
+
+  function addIds(ids) {
+    var added = [];
+    ids.slice().reverse().forEach(function (id) {
+      if (!books.some(function (b) { return b.id === id; })) {
+        books.unshift({ id: id, title: "", copies: [], updatedAt: null, error: null });
+        added.unshift(id);
+      }
+    });
+    save(); render();
+    refreshMany(added);
+    return added;
   }
 
   function addFromInput() {
@@ -304,43 +368,67 @@
       $msg.textContent = "Nem találtam FSZEK könyv azonosítót (pl. bibFSZ01973965) a szövegben.";
       return;
     }
-    var added = [];
-    ids.slice().reverse().forEach(function (id) {
-      if (!books.some(function (b) { return b.id === id; })) {
-        books.unshift({ id: id, title: "", copies: [], updatedAt: null, error: null });
-        added.unshift(id);
-      }
-    });
-    save();
+    var added = addIds(ids);
     $input.value = "";
     var skipped = ids.length - added.length;
     $msg.textContent = added.length + " könyv hozzáadva" + (skipped ? ", " + skipped + " már a listán volt." : ".");
-    render();
-    refreshMany(added);
+    setTimeout(function () { $msg.textContent = ""; }, 4000);
   }
 
+  // ---------- backup link ----------
+  function backupUrl() {
+    return location.origin + location.pathname + "#lista=" + books.map(function (b) { return b.id; }).join(",");
+  }
+  function importFromHash() {
+    var m = location.hash.match(/lista=([^&]*)/);
+    if (!m) return;
+    var ids = extractIds(decodeURIComponent(m[1]));
+    history.replaceState(null, "", location.pathname + location.search);
+    if (!ids.length) return;
+    var added = addIds(ids);
+    $msg.className = "msg";
+    $msg.textContent = "Mentésből visszatöltve: " + added.length + " új könyv" +
+      (ids.length - added.length ? " (" + (ids.length - added.length) + " már megvolt)" : "") + ".";
+  }
+  document.getElementById("shareBtn").addEventListener("click", async function () {
+    var $b = document.getElementById("backupMsg");
+    if (!books.length) { $b.textContent = "A lista üres, nincs mit menteni."; return; }
+    var url = backupUrl();
+    try {
+      if (navigator.share) { await navigator.share({ title: "KK könyvfigyelő lista", url: url }); $b.textContent = "Megosztva."; return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); $b.textContent = "A mentő link a vágólapra került. Tedd el valahova (pl. jegyzet, üzenet magadnak)."; }
+    catch (e) { $b.textContent = url; }
+  });
+
+  // ---------- events ----------
   document.getElementById("addBtn").addEventListener("click", addFromInput);
-  $input.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addFromInput(); }
-  });
-  $refreshAll.addEventListener("click", function () {
-    refreshMany(books.map(function (b) { return b.id; }));
-  });
+  $input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addFromInput(); } });
+  $input.addEventListener("paste", function () { setTimeout(addFromInput, 0); });
+  $sort.addEventListener("change", function () { localStorage.setItem(SORT_KEY, $sort.value); render(); });
+  $refreshAll.addEventListener("click", function () { refreshMany(books.map(function (b) { return b.id; })); });
   $list.addEventListener("click", function (e) {
-    var btn = e.target.closest("button[data-act]");
+    var t = e.target.closest("[data-act=toggle]");
+    if (t) {
+      var r = t.closest(".row"), rid = r.getAttribute("data-id");
+      if (r.classList.toggle("open")) openIds[rid] = true; else delete openIds[rid];
+      return;
+    }
+    var btn = e.target.closest("button[data-act=delete]");
     if (!btn) return;
-    var id = btn.closest(".book").getAttribute("data-id");
-    if (btn.getAttribute("data-act") === "refresh") refreshOne(id);
-    else {
-      var b = books.find(function (x) { return x.id === id; });
-      if (confirm("Törlöd a listából?\n\n" + ((b && b.title) || id))) {
-        books = books.filter(function (x) { return x.id !== id; });
-        save(); render();
-      }
+    var id = btn.closest(".row").getAttribute("data-id");
+    var b = books.find(function (x) { return x.id === id; });
+    if (confirm("Törlöd a listából?\n\n" + ((b && b.title) || id))) {
+      books = books.filter(function (x) { return x.id !== id; });
+      save(); render();
     }
   });
 
+  // Ask the browser not to evict our storage automatically (no effect on manual clearing).
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+
   render();
+  importFromHash();
 })();
 </script>
 </body>
