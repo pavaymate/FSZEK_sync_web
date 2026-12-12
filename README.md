@@ -6,6 +6,7 @@ Egyoldalas, telefonra optimalizált webapp, ami a megadott FSZEK könyvek
 - FSZEK linkek beillesztése (egyszerre több is, soronként egy)
 - Könyvenként az összes KK példány: lelőhely, jelzet, állapot (kölcsönözhető / kikölcsönözve + lejárat)
 - Tömör, soros nézet ikonokkal (✓ kölcsönözhető, ✕ kikölcsönözve + lejárat), rendezés
+- Egyéni sorrend: hosszan nyomva a sort húzással átrendezhető, a rendezés menüben „Egyéni sorrend” néven megmarad
 - „Frissítés” gomb az összes könyvre
 - Törlés a listából (kuka ikon)
 - Mentő link: a lista visszaállítható egy linkből, ha a böngésző adatai törlődnek
