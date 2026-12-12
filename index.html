@@ -53,6 +53,9 @@
   .list { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .row { display: flex; align-items: center; gap: 10px; padding: 7px 6px 7px 10px; border-top: 1px solid var(--border); }
   .row:first-child { border-top: 0; }
+  .row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; background: var(--card); }
+  .row.dragging { position: relative; z-index: 3; box-shadow: 0 6px 18px rgba(0,0,0,.25); border-radius: 10px; transition: none; }
+  .row.pressing { background: var(--bg); transition: background .4s; }
   .ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
   .ico.ok { background: var(--ok-bg); color: var(--ok); }
   .ico.bad { background: var(--bad-bg); color: var(--bad); }
@@ -98,6 +101,7 @@
       <option value="added">Hozzáadás szerint</option>
       <option value="due">Hamarabb visszaérők elöl</option>
       <option value="title">Cím szerint</option>
+      <option value="custom">Egyéni sorrend</option>
     </select>
   </div>
   <div id="list" class="list"></div>
@@ -106,6 +110,7 @@
     <span><b style="color:var(--bad)">✕</b> kikölcsönözve (lejárat)</span>
     <span><b style="color:var(--warn)">!</b> egyéb állapot</span>
     <span><b>–</b> nincs KK példány</span>
+    <span>Egyéni sorrend: tartsd lenyomva a sort, majd húzd</span>
   </div>
   <details class="backup">
     <summary>Lista mentése / visszaállítása</summary>
@@ -249,6 +254,13 @@
   var $refreshAll = document.getElementById("refreshAll");
   var $sort = document.getElementById("sort");
   var SORT_KEY = "kkFigyelo.sort";
+  var ORDER_KEY = "kkFigyelo.customOrder";
+  var customOrder = [];
+  try { customOrder = JSON.parse(localStorage.getItem(ORDER_KEY)) || []; } catch (e) {}
+  function saveOrder(ids) {
+    customOrder = ids.filter(function (id) { return books.some(function (b) { return b.id === id; }); });
+    localStorage.setItem(ORDER_KEY, JSON.stringify(customOrder));
+  }
   $sort.value = localStorage.getItem(SORT_KEY) || "avail";
 
   function esc(s) {
@@ -299,6 +311,14 @@
       return sa.localeCompare(sb);
     });
     else if (mode === "title") arr.sort(function (a, b) { return (a.title || a.id).localeCompare(b.title || b.id, "hu"); });
+    else if (mode === "custom") {
+      // Books not yet in the custom order (newly added) go on top.
+      var pos = {}; customOrder.forEach(function (id, i) { pos[id] = i; });
+      arr.sort(function (a, b) {
+        var pa = a.id in pos ? pos[a.id] : -1, pb = b.id in pos ? pos[b.id] : -1;
+        return pa - pb;
+      });
+    }
     return arr;
   }
 
@@ -408,6 +428,7 @@
   $sort.addEventListener("change", function () { localStorage.setItem(SORT_KEY, $sort.value); render(); });
   $refreshAll.addEventListener("click", function () { refreshMany(books.map(function (b) { return b.id; })); });
   $list.addEventListener("click", function (e) {
+    if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     var t = e.target.closest("[data-act=toggle]");
     if (t) {
       var r = t.closest(".row"), rid = r.getAttribute("data-id");
@@ -420,9 +441,78 @@
     var b = books.find(function (x) { return x.id === id; });
     if (confirm("Törlöd a listából?\n\n" + ((b && b.title) || id))) {
       books = books.filter(function (x) { return x.id !== id; });
+      saveOrder(customOrder);
       save(); render();
     }
   });
+
+  // ---------- long-press drag to reorder ----------
+  var suppressClick = false;
+  var drag = null; // {row, timer, startX, startY, lastY, offset, active}
+  var LONG_PRESS_MS = 450, MOVE_TOLERANCE = 8;
+
+  function pointY(e) { var t = e.touches ? e.touches[0] : e; return t ? t.clientY : 0; }
+  function pointX(e) { var t = e.touches ? e.touches[0] : e; return t ? t.clientX : 0; }
+
+  function pressStart(e) {
+    if (e.button > 0) return;
+    var row = e.target.closest(".row");
+    if (!row || e.target.closest("button, a") || Object.keys(loading).length) return;
+    var y = pointY(e);
+    drag = { row: row, startX: pointX(e), startY: y, lastY: y, offset: 0, active: false };
+    row.classList.add("pressing");
+    drag.timer = setTimeout(function () {
+      if (!drag) return;
+      drag.active = true;
+      row.classList.remove("pressing");
+      row.classList.add("dragging");
+      if (navigator.vibrate) navigator.vibrate(15);
+    }, LONG_PRESS_MS);
+  }
+  function pressMove(e) {
+    if (!drag) return;
+    var y = pointY(e);
+    if (!drag.active) {
+      if (Math.abs(y - drag.startY) > MOVE_TOLERANCE || Math.abs(pointX(e) - drag.startX) > MOVE_TOLERANCE) pressCancel();
+      return;
+    }
+    if (e.cancelable) e.preventDefault(); // stop the page from scrolling while dragging
+    var row = drag.row;
+    drag.offset += y - drag.lastY; drag.lastY = y;
+    var prev = row.previousElementSibling, next = row.nextElementSibling;
+    if (prev && drag.offset < -prev.offsetHeight / 2) {
+      $list.insertBefore(row, prev); drag.offset += prev.offsetHeight;
+    } else if (next && drag.offset > next.offsetHeight / 2) {
+      $list.insertBefore(next, row); drag.offset -= next.offsetHeight;
+    }
+    row.style.transform = "translateY(" + drag.offset + "px)";
+  }
+  function pressEnd() {
+    if (!drag) return;
+    var d = drag; drag = null;
+    clearTimeout(d.timer);
+    d.row.classList.remove("pressing");
+    if (!d.active) return;
+    suppressClick = true; setTimeout(function () { suppressClick = false; }, 400);
+    var ids = Array.prototype.map.call($list.querySelectorAll(".row"), function (r) { return r.getAttribute("data-id"); });
+    saveOrder(ids);
+    $sort.value = "custom"; localStorage.setItem(SORT_KEY, "custom");
+    render();
+  }
+  function pressCancel() {
+    if (!drag) return;
+    clearTimeout(drag.timer);
+    drag.row.classList.remove("pressing");
+    if (drag.active) { drag = null; render(); } else drag = null;
+  }
+  $list.addEventListener("touchstart", pressStart, { passive: true });
+  document.addEventListener("touchmove", pressMove, { passive: false });
+  document.addEventListener("touchend", pressEnd);
+  document.addEventListener("touchcancel", pressCancel);
+  $list.addEventListener("mousedown", function (e) { if (!("ontouchstart" in window)) pressStart(e); });
+  document.addEventListener("mousemove", function (e) { if (drag && !("ontouchstart" in window)) pressMove(e); });
+  document.addEventListener("mouseup", function () { if (!("ontouchstart" in window)) pressEnd(); });
+  $list.addEventListener("contextmenu", function (e) { if (e.target.closest(".row")) e.preventDefault(); });
 
   // Ask the browser not to evict our storage automatically (no effect on manual clearing).
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
